@@ -30,13 +30,17 @@
     .btn-secondary { background: var(--secondary-bg); color: var(--text); }
     .calendar-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
     .calendar-header button { background: none; border: none; font-size: 22px; cursor: pointer; color: var(--link); padding: 8px; }
+    .calendar-title-row { display: flex; align-items: center; gap: 8px; }
+    .schedule-btn { background: var(--secondary-bg); color: var(--link); border: none; border-radius: 8px; padding: 6px 10px; font-size: 13px; font-weight: 600; cursor: pointer; }
     .calendar-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; }
     .calendar-grid .weekday { font-size: 12px; color: var(--hint); padding: 4px 0; font-weight: 500; }
     .day { aspect-ratio: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: 12px; cursor: pointer; font-size: 15px; position: relative; background: var(--secondary-bg); color: var(--text); transition: background 0.15s; }
     .day.empty { background: transparent; cursor: default; }
     .day.today { outline: 2px solid var(--link); outline-offset: -2px; }
     .day.marked { background: var(--button); color: var(--button-text); font-weight: 700; }
+    .day.planned { background: transparent; border: 2px dashed var(--link); color: var(--link); }
     .day .who { font-size: 9px; line-height: 1; opacity: 0.85; margin-top: 2px; }
+    .day .plan-label { font-size: 9px; opacity: 0.7; line-height: 1; margin-top: 1px; }
     .history-item { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--secondary-bg); font-size: 14px; gap: 6px; }
     .history-item:last-child { border-bottom: none; }
     .history-item .action { color: var(--hint); }
@@ -46,15 +50,45 @@
     .delete-op { background: none; border: none; color: var(--hint); font-size: 20px; padding: 0 4px; cursor: pointer; line-height: 1; flex-shrink: 0; }
     .delete-op:active { color: var(--destructive); }
     .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; padding: 20px; z-index: 100; }
-    .modal { background: var(--section-bg); border-radius: 20px; padding: 24px; width: 100%; max-width: 360px; }
-    .modal h3 { margin-bottom: 16px; font-size: 18px; }
-    .modal input { width: 100%; padding: 14px; border-radius: 12px; border: 2px solid var(--secondary-bg); background: var(--bg); color: var(--text); font-size: 18px; text-align: center; margin-bottom: 12px; }
+    .modal { background: var(--section-bg); border-radius: 20px; padding: 24px; width: 100%; max-width: 380px; }
+    .modal h3 { margin-bottom: 12px; font-size: 18px; }
+    .modal input { width: 100%; padding: 12px; border-radius: 12px; border: 2px solid var(--secondary-bg); background: var(--bg); color: var(--text); font-size: 16px; margin-bottom: 12px; }
+    .modal input[type="number"] { text-align: center; font-size: 18px; }
     .modal .row { display: flex; gap: 10px; }
     .modal .row .btn { margin-top: 0; }
+    .modal-label { display: block; font-size: 13px; color: var(--hint); margin-bottom: 6px; }
+    .modal-hint { font-size: 13px; color: var(--hint); margin-bottom: 10px; }
     .hidden { display: none; }
     .access-denied { text-align: center; padding: 60px 20px; }
     .access-denied h2 { margin-bottom: 12px; color: var(--destructive); }
     .spinner { text-align: center; padding: 60px; color: var(--hint); }
+
+    /* Справка */
+    .cert-row { display: flex; align-items: center; gap: 12px; }
+    .cert-icon { font-size: 28px; }
+    .cert-body { flex: 1; }
+    .cert-title { font-weight: 600; font-size: 15px; margin-bottom: 3px; }
+    .cert-dates { font-size: 13px; color: var(--hint); margin-bottom: 3px; }
+    .cert-status { font-size: 14px; font-weight: 600; }
+    .cert-status.ok { color: #2e7d32; }
+    .cert-status.expiring { color: #ed6c02; }
+    .cert-status.expired { color: var(--destructive); }
+    .cert-empty { display: flex; justify-content: space-between; align-items: center; font-size: 14px; color: var(--hint); }
+    .btn-link { background: none; border: none; color: var(--link); font-size: 14px; font-weight: 600; cursor: pointer; padding: 4px 8px; }
+
+    /* Расписание */
+    .schedule-checkboxes { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+    .schedule-checkboxes label { display: flex; align-items: center; gap: 6px; padding: 8px 14px; background: var(--secondary-bg); border-radius: 10px; font-size: 14px; cursor: pointer; user-select: none; }
+    .schedule-checkboxes input { cursor: pointer; }
+
+    /* Статистика */
+    .stat-line { display: flex; justify-content: space-between; padding: 8px 0; font-size: 14px; border-bottom: 1px solid var(--secondary-bg); }
+    .stat-line:last-of-type { border-bottom: none; }
+    .stat-line strong { font-weight: 700; }
+    .stat-sub { color: var(--hint); font-size: 13px; padding-left: 12px; border-bottom: none; }
+    .stat-details { margin-top: 10px; font-size: 13px; color: var(--hint); }
+    .stat-details summary { cursor: pointer; padding: 6px 0; color: var(--link); font-weight: 500; }
+    .stat-month-row { display: flex; justify-content: space-between; padding: 4px 0; }
   </style>
 </head>
 <body>
@@ -67,6 +101,7 @@
   </div>
 
   <div id="app" class="hidden">
+    <!-- 1. Баланс -->
     <div class="card">
       <div class="balance-label">Осталось занятий</div>
       <div class="balance-row">
@@ -76,21 +111,36 @@
       <button class="btn" id="topUpBtn">Пополнить баланс</button>
     </div>
 
+    <!-- 2. Справка -->
+    <div class="card" id="certificateCard"></div>
+
+    <!-- 3. Календарь -->
     <div class="card">
       <div class="calendar-header">
         <button id="prevMonth">‹</button>
-        <strong id="monthLabel"></strong>
+        <div class="calendar-title-row">
+          <strong id="monthLabel"></strong>
+          <button class="schedule-btn" id="scheduleBtn" title="Настроить расписание">📅 План</button>
+        </div>
         <button id="nextMonth">›</button>
       </div>
       <div class="calendar-grid" id="calendarGrid"></div>
     </div>
 
+    <!-- 4. Статистика -->
+    <div class="card">
+      <h3 style="font-size:16px; margin-bottom:8px;">📊 Статистика</h3>
+      <div id="statsBody"></div>
+    </div>
+
+    <!-- 5. История -->
     <div class="card">
       <h3 style="font-size:16px; margin-bottom:8px;">Последние операции</h3>
       <div id="historyList"></div>
     </div>
   </div>
 
+  <!-- Модалка: пополнение -->
   <div id="topUpModal" class="modal-overlay hidden">
     <div class="modal">
       <h3>Пополнить баланс</h3>
@@ -102,6 +152,7 @@
     </div>
   </div>
 
+  <!-- Модалка: редактирование баланса -->
   <div id="editBalanceModal" class="modal-overlay hidden">
     <div class="modal">
       <h3>Изменить баланс</h3>
@@ -113,9 +164,46 @@
     </div>
   </div>
 
+  <!-- Модалка: справка -->
+  <div id="certModal" class="modal-overlay hidden">
+    <div class="modal">
+      <h3>Справка в бассейн</h3>
+      <label class="modal-label">Дата оформления</label>
+      <input type="date" id="certDate" />
+      <label class="modal-label">Срок действия (месяцев)</label>
+      <input type="number" id="certMonths" value="3" min="1" max="24" step="1" />
+      <div class="row">
+        <button class="btn btn-secondary" id="cancelCert">Отмена</button>
+        <button class="btn" id="confirmCert">Сохранить</button>
+      </div>
+      <button class="btn btn-secondary hidden" id="deleteCert" style="margin-top:10px; color:var(--destructive)">Удалить справку</button>
+    </div>
+  </div>
+
+  <!-- Модалка: расписание -->
+  <div id="scheduleModal" class="modal-overlay hidden">
+    <div class="modal">
+      <h3>Расписание занятий</h3>
+      <p class="modal-hint">Отметьте дни, когда вы обычно ходите в бассейн. Они будут подсвечены пунктиром как план.</p>
+      <div class="schedule-checkboxes">
+        <label><input type="checkbox" value="1">Пн</label>
+        <label><input type="checkbox" value="2">Вт</label>
+        <label><input type="checkbox" value="3">Ср</label>
+        <label><input type="checkbox" value="4">Чт</label>
+        <label><input type="checkbox" value="5">Пт</label>
+        <label><input type="checkbox" value="6">Сб</label>
+        <label><input type="checkbox" value="7">Вс</label>
+      </div>
+      <div class="row">
+        <button class="btn btn-secondary" id="cancelSchedule">Отмена</button>
+        <button class="btn" id="confirmSchedule">Сохранить</button>
+      </div>
+    </div>
+  </div>
+
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getDatabase, ref, onValue, push, set, remove, runTransaction, get }
+    import { getDatabase, ref, onValue, push, set, remove, runTransaction }
       from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
     import { getAuth, signInWithEmailAndPassword, onAuthStateChanged }
       from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
@@ -123,14 +211,11 @@
     // ============================================================
     // 🔧 НАСТРОЙКИ — ВСТАВЬТЕ СВОИ ЗНАЧЕНИЯ
     // ============================================================
-    const ALLOWED_IDS = [160035018, 987654321]; // ← Два разрешённых Telegram User ID
-    const ADMIN_ID = 160035018;                  // user1 — может редактировать баланс и удалять записи
-
-    const USER_CREDENTIALS = {
-      160035018: { email: "user1@pool.local", password: "123456" },
-      987654321: { email: "user2@pool.local", password: "123456" }
-    };
-
+    const ALLOWED_IDS = [160035018, 1338746517]; // ← Два разрешённых Telegram User ID
+	const USER_CREDENTIALS = {
+ 	 160035018: { email: "user1@pool.local", password: "123456" },
+ 	 987654321: { email: "user2@pool.local", password: "123456" }
+	};
     const firebaseConfig = {
       apiKey: "AIzaSyCehSHx8vfJuaZyYfd-dCsDZJpvqnPyoww",
 	  authDomain: "pool-info-d1061.firebaseapp.com",
@@ -146,7 +231,6 @@
     const app = initializeApp(firebaseConfig);
     const db = getDatabase(app);
     const auth = getAuth(app);
-
     const $ = (id) => document.getElementById(id);
 
     const loadingEl = $("loading");
@@ -161,6 +245,8 @@
     const topUpInput = $("topUpInput");
     const editBalanceModal = $("editBalanceModal");
     const editBalanceInput = $("editBalanceInput");
+    const certificateCard = $("certificateCard");
+    const statsBody = $("statsBody");
 
     let tgUser = null;
     let currentYear, currentMonth;
@@ -170,17 +256,35 @@
     const MONTHS = ["Январь","Февраль","Март","Апрель","Май","Июнь","Июль","Август","Сентябрь","Октябрь","Ноябрь","Декабрь"];
     const SHORT_MONTHS = ["янв","фев","мар","апр","мая","июн","июл","авг","сен","окт","ноя","дек"];
     const WEEKDAYS = ["Пн","Вт","Ср","Чт","Пт","Сб","Вс"];
+    const DEFAULT_SCHEDULE = [1, 3]; // Пн, Ср
 
+    // ---------- Утилиты ----------
     function formatDateKey(y, m, d) {
       return `${y}-${String(m+1).padStart(2,"0")}-${String(d).padStart(2,"0")}`;
     }
-
     function formatShortDate(dateKey) {
       if (!dateKey) return "";
-      const parts = dateKey.split("-").map(Number);
-      return `${parts[2]} ${SHORT_MONTHS[parts[1]-1]}`;
+      const p = dateKey.split("-").map(Number);
+      return `${p[2]} ${SHORT_MONTHS[p[1]-1]}`;
+    }
+    function formatDateRu(date) {
+      return date.toLocaleDateString("ru-RU", { day: "numeric", month: "short", year: "numeric" });
+    }
+    function addMonths(date, months) {
+      const d = new Date(date);
+      const day = d.getDate();
+      d.setDate(1);
+      d.setMonth(d.getMonth() + months);
+      const daysInTarget = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
+      d.setDate(Math.min(day, daysInTarget));
+      return d;
+    }
+    function getDow(y, m, d) {
+      const day = new Date(y, m, d).getDay();
+      return day === 0 ? 7 : day;
     }
 
+    // ---------- Telegram ----------
     function initTelegram() {
       const tg = window.Telegram?.WebApp;
       if (!tg) {
@@ -189,16 +293,13 @@
       }
       tg.ready();
       tg.expand();
-
       const user = tg.initDataUnsafe?.user;
       if (!user || !user.id) {
         showAccessDenied(null, "Не удалось получить данные пользователя Telegram.");
         return false;
       }
-
       tgUser = { id: user.id, name: user.first_name || "Пользователь" };
       userNames[tgUser.id] = tgUser.name;
-
       if (!ALLOWED_IDS.includes(user.id)) {
         showAccessDenied(user.id);
         return false;
@@ -210,30 +311,23 @@
       loadingEl.classList.add("hidden");
       appEl.classList.add("hidden");
       accessDeniedEl.classList.remove("hidden");
-      if (telegramId) {
-        $("yourId").textContent = `Ваш Telegram ID: ${telegramId}`;
-      } else if (customMessage) {
-        $("yourId").textContent = customMessage;
-      }
+      if (telegramId) $("yourId").textContent = `Ваш Telegram ID: ${telegramId}`;
+      else if (customMessage) $("yourId").textContent = customMessage;
     }
 
     async function ensureAuth() {
       if (auth.currentUser) return auth.currentUser;
-
       const creds = USER_CREDENTIALS[tgUser.id];
-      if (!creds) {
-        throw new Error("Для вашего Telegram ID не заданы учётные данные Firebase.");
-      }
+      if (!creds) throw new Error("Для вашего Telegram ID не заданы учётные данные Firebase.");
       const userCred = await signInWithEmailAndPassword(auth, creds.email, creds.password);
       return userCred.user;
     }
 
     function subscribeToData() {
-      const stateRef = ref(db, "state");
-      onValue(stateRef, (snapshot) => {
+      onValue(ref(db, "state"), (snapshot) => {
         globalState = snapshot.val();
         if (!globalState) {
-          set(stateRef, { balance: 0, marked: {} });
+          set(ref(db, "state"), { balance: 0, marked: {} });
           return;
         }
         renderAll();
@@ -242,54 +336,95 @@
       });
     }
 
+    // ---------- Рендер: общий ----------
     function renderAll() {
       if (!globalState) return;
       balanceEl.textContent = globalState.balance ?? 0;
-
-      if (tgUser && tgUser.id === ADMIN_ID) {
-        editBalanceBtn.classList.remove("hidden");
-      } else {
-        editBalanceBtn.classList.add("hidden");
-      }
-
+      editBalanceBtn.classList.toggle("hidden", !(tgUser && tgUser.id === ADMIN_ID));
+      renderCertificate();
       renderCalendar();
+      renderStats();
       renderHistory();
+    }
+
+    // ---------- Рендер: справка ----------
+    function renderCertificate() {
+      const cert = globalState.certificate;
+      if (!cert || !cert.issueDate) {
+        certificateCard.innerHTML = `
+          <div class="cert-empty">
+            <span>🩺 Справка не оформлена</span>
+            <button class="btn-link" id="addCertBtn">Добавить</button>
+          </div>`;
+        $("addCertBtn").addEventListener("click", openCertModal);
+        return;
+      }
+      const issue = new Date(cert.issueDate + "T00:00:00");
+      const months = cert.months || 3;
+      const expiry = addMonths(issue, months);
+      const today = new Date(); today.setHours(0,0,0,0);
+      const expDay = new Date(expiry); expDay.setHours(0,0,0,0);
+      const daysLeft = Math.ceil((expDay - today) / 86400000);
+
+      let cls = "ok", text;
+      if (daysLeft < 0) { cls = "expired"; text = `Истекла ${Math.abs(daysLeft)} дн. назад`; }
+      else if (daysLeft === 0) { cls = "expiring"; text = "Истекает сегодня"; }
+      else if (daysLeft <= 30) { cls = "expiring"; text = `Осталось ${daysLeft} дн.`; }
+      else { text = `Осталось ${daysLeft} дн.`; }
+
+      certificateCard.innerHTML = `
+        <div class="cert-row">
+          <div class="cert-icon">🩺</div>
+          <div class="cert-body">
+            <div class="cert-title">Справка в бассейн</div>
+            <div class="cert-dates">${formatDateRu(issue)} → ${formatDateRu(expiry)}</div>
+            <div class="cert-status ${cls}">${text}</div>
+          </div>
+          <button class="btn-edit" id="editCertBtn" title="Изменить">✏️</button>
+        </div>`;
+      $("editCertBtn").addEventListener("click", openCertModal);
+    }
+
+    // ---------- Рендер: календарь ----------
+    function getScheduleDays() {
+      return globalState?.schedule?.days || DEFAULT_SCHEDULE;
     }
 
     function renderCalendar() {
       calendarGrid.innerHTML = "";
-
       WEEKDAYS.forEach((wd) => {
         const el = document.createElement("div");
-        el.className = "weekday";
-        el.textContent = wd;
+        el.className = "weekday"; el.textContent = wd;
         calendarGrid.appendChild(el);
       });
 
       const firstDay = new Date(currentYear, currentMonth, 1);
       let startOffset = firstDay.getDay() - 1;
       if (startOffset < 0) startOffset = 6;
-
       const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
-
       for (let i = 0; i < startOffset; i++) {
         const el = document.createElement("div");
         el.className = "day empty";
         calendarGrid.appendChild(el);
       }
 
-      const today = new Date();
+      const today = new Date(); today.setHours(0,0,0,0);
       const isCurrentMonth = today.getFullYear() === currentYear && today.getMonth() === currentMonth;
+      const scheduleDays = getScheduleDays();
 
       for (let d = 1; d <= daysInMonth; d++) {
         const key = formatDateKey(currentYear, currentMonth, d);
         const markInfo = globalState.marked?.[key];
         const isMarked = !!markInfo;
+        const dateObj = new Date(currentYear, currentMonth, d);
+        const isFutureOrToday = dateObj >= today;
+        const isPlanned = !isMarked && isFutureOrToday && scheduleDays.includes(getDow(currentYear, currentMonth, d));
 
         const el = document.createElement("div");
         el.className = "day";
         if (isCurrentMonth && today.getDate() === d) el.classList.add("today");
         if (isMarked) el.classList.add("marked");
+        else if (isPlanned) el.classList.add("planned");
 
         el.innerHTML = `<span>${d}</span>`;
         if (isMarked && markInfo.name) {
@@ -297,13 +432,55 @@
           who.className = "who";
           who.textContent = markInfo.name.slice(0, 6);
           el.appendChild(who);
+        } else if (isPlanned) {
+          const p = document.createElement("span");
+          p.className = "plan-label";
+          p.textContent = "план";
+          el.appendChild(p);
         }
-
-        el.addEventListener("click", () => toggleDay(key, isMarked));
+        el.addEventListener("click", () => toggleDay(key, isMarked, isPlanned));
         calendarGrid.appendChild(el);
       }
     }
 
+    // ---------- Рендер: статистика ----------
+    function renderStats() {
+      const marked = globalState.marked || {};
+      const byMonth = {};
+      Object.entries(marked).forEach(([dateKey, info]) => {
+        const m = dateKey.slice(0, 7);
+        if (!byMonth[m]) byMonth[m] = { total: 0, users: {} };
+        byMonth[m].total++;
+        const name = info.name || "Аноним";
+        byMonth[m].users[name] = (byMonth[m].users[name] || 0) + 1;
+      });
+      const totalVisits = Object.keys(marked).length;
+      const cmKey = `${currentYear}-${String(currentMonth + 1).padStart(2, "0")}`;
+      const cm = byMonth[cmKey] || { total: 0, users: {} };
+
+      const ops = globalState.operations || {};
+      let topupsCount = 0, topupsSum = 0;
+      Object.values(ops).forEach(op => {
+        if (op.type === "topup") { topupsCount++; topupsSum += op.amount || 0; }
+      });
+
+      const usersLine = Object.entries(cm.users).map(([n, c]) => `${n}: ${c}`).join(" · ") || "—";
+
+      const sortedMonths = Object.keys(byMonth).sort().reverse().slice(0, 6);
+      const monthRows = sortedMonths.map(m => {
+        const [y, mo] = m.split("-");
+        return `<div class="stat-month-row"><span>${SHORT_MONTHS[parseInt(mo)-1]} ${y}</span><span>${byMonth[m].total}</span></div>`;
+      }).join("");
+
+      statsBody.innerHTML = `
+        <div class="stat-line"><span>В этом месяце</span><strong>${cm.total}</strong></div>
+        <div class="stat-line stat-sub">${usersLine}</div>
+        <div class="stat-line"><span>Всего отмечено</span><strong>${totalVisits}</strong></div>
+        <div class="stat-line"><span>Пополнений</span><strong>${topupsCount} (на ${topupsSum} занятий)</strong></div>
+        ${monthRows ? `<details class="stat-details"><summary>История по месяцам</summary>${monthRows}</details>` : ""}`;
+    }
+
+    // ---------- Рендер: история ----------
     function renderHistory() {
       historyList.innerHTML = "";
       const ops = globalState.operations;
@@ -311,61 +488,43 @@
         historyList.innerHTML = '<p style="color:var(--hint); font-size:14px;">Пока нет операций</p>';
         return;
       }
-
       const entries = Object.entries(ops)
         .sort((a, b) => (b[1].timestamp || 0) - (a[1].timestamp || 0))
         .slice(0, 10);
-
       if (entries.length === 0) {
         historyList.innerHTML = '<p style="color:var(--hint); font-size:14px;">Пока нет операций</p>';
         return;
       }
-
       const isAdmin = tgUser && tgUser.id === ADMIN_ID;
 
       entries.forEach(([id, op]) => {
         const div = document.createElement("div");
         div.className = "history-item";
-
-        const opDate = op.timestamp
-          ? new Date(op.timestamp).toLocaleDateString("ru-RU", { day: "numeric", month: "short" })
-          : "";
-
-        let label = "";
-        let sign = "";
-        let cls = "";
+        const opDate = op.timestamp ? new Date(op.timestamp).toLocaleDateString("ru-RU", { day: "numeric", month: "short" }) : "";
+        let label = "", sign = "", cls = "";
 
         if (op.type === "topup") {
-          label = `Пополнение (+${op.amount})`;
-          sign = `+${op.amount}`;
-          cls = "plus";
+          label = `Пополнение (+${op.amount})`; sign = `+${op.amount}`; cls = "plus";
         } else if (op.type === "visit") {
-          label = `Посещение ${formatShortDate(op.dateKey)} (−1)`;
-          sign = "−1";
-          cls = "minus";
+          label = `Посещение ${formatShortDate(op.dateKey)} (−1)`; sign = "−1"; cls = "minus";
         } else if (op.type === "cancel") {
-          label = `Отмена посещения ${formatShortDate(op.dateKey)} (+1)`;
-          sign = "+1";
-          cls = "plus";
+          label = `Отмена посещения ${formatShortDate(op.dateKey)} (+1)`; sign = "+1"; cls = "plus";
         } else if (op.type === "adjust") {
           const signStr = op.delta > 0 ? `+${op.delta}` : `${op.delta}`;
           label = `Корректировка баланса: ${op.oldBalance} → ${op.newBalance} (${signStr})`;
-          sign = signStr;
-          cls = op.delta > 0 ? "plus" : "minus";
+          sign = signStr; cls = op.delta > 0 ? "plus" : "minus";
         } else {
           label = op.type;
         }
 
         const who = op.byName ? `[${op.byName}]` : "";
-
         const textSpan = document.createElement("span");
         textSpan.className = "text";
         textSpan.innerHTML = `${opDate} — <span class="action">${label}</span> ${who}`;
         div.appendChild(textSpan);
 
         const sumSpan = document.createElement("span");
-        sumSpan.className = cls;
-        sumSpan.textContent = sign;
+        sumSpan.className = cls; sumSpan.textContent = sign;
         div.appendChild(sumSpan);
 
         if (isAdmin) {
@@ -373,149 +532,154 @@
           delBtn.className = "delete-op";
           delBtn.textContent = "×";
           delBtn.title = "Удалить запись";
-          delBtn.addEventListener("click", (e) => {
-            e.stopPropagation();
-            deleteOperation(id);
-          });
+          delBtn.addEventListener("click", (e) => { e.stopPropagation(); deleteOperation(id); });
           div.appendChild(delBtn);
         }
-
         historyList.appendChild(div);
       });
     }
 
-    async function toggleDay(dateKey, isMarked) {
+    // ---------- Действия: календарь ----------
+    async function toggleDay(dateKey, isMarked, isPlanned) {
       if (!tgUser) return;
+      const displayDate = formatShortDate(dateKey);
 
       if (isMarked) {
-        const confirmed = confirm(`Снять отметку за ${formatShortDate(dateKey)}? 1 занятие вернётся на баланс.`);
-        if (!confirmed) return;
-
-        await runTransaction(ref(db, "state/balance"), (bal) => (bal || 0) + 1);
+        if (!confirm(`Снять отметку за ${displayDate}? 1 занятие вернётся на баланс.`)) return;
+        await runTransaction(ref(db, "state/balance"), (b) => (b || 0) + 1);
         await remove(ref(db, `state/marked/${dateKey}`));
         await push(ref(db, "state/operations"), {
-          type: "cancel",
-          amount: 1,
-          dateKey,
-          byId: tgUser.id,
-          byName: tgUser.name,
-          timestamp: Date.now()
+          type: "cancel", amount: 1, dateKey,
+          byId: tgUser.id, byName: tgUser.name, timestamp: Date.now()
         });
       } else {
-        await runTransaction(ref(db, "state/balance"), (bal) => (bal || 0) - 1);
-        await set(ref(db, `state/marked/${dateKey}`), {
-          byId: tgUser.id,
-          name: tgUser.name
-        });
+        const suffix = isPlanned ? " (по плану)" : "";
+        if (!confirm(`Отметить посещение на ${displayDate}${suffix}? С баланса спишется 1 занятие.`)) return;
+        await runTransaction(ref(db, "state/balance"), (b) => (b || 0) - 1);
+        await set(ref(db, `state/marked/${dateKey}`), { byId: tgUser.id, name: tgUser.name });
         await push(ref(db, "state/operations"), {
-          type: "visit",
-          amount: 1,
-          dateKey,
-          byId: tgUser.id,
-          byName: tgUser.name,
-          timestamp: Date.now()
+          type: "visit", amount: 1, dateKey,
+          byId: tgUser.id, byName: tgUser.name, timestamp: Date.now()
         });
       }
     }
 
+    // ---------- Действия: баланс ----------
     async function topUp(amount) {
       if (!tgUser || !Number.isInteger(amount) || amount < 1) return;
-
-      await runTransaction(ref(db, "state/balance"), (bal) => (bal || 0) + amount);
+      await runTransaction(ref(db, "state/balance"), (b) => (b || 0) + amount);
       await push(ref(db, "state/operations"), {
-        type: "topup",
-        amount,
-        byId: tgUser.id,
-        byName: tgUser.name,
-        timestamp: Date.now()
+        type: "topup", amount,
+        byId: tgUser.id, byName: tgUser.name, timestamp: Date.now()
       });
     }
 
     async function adjustBalance(newBalance) {
       if (!tgUser || tgUser.id !== ADMIN_ID) return;
       if (!Number.isInteger(newBalance)) return;
-
       let oldBalance = null;
-      await runTransaction(ref(db, "state/balance"), (current) => {
-        if (oldBalance === null) oldBalance = current ?? 0;
+      await runTransaction(ref(db, "state/balance"), (cur) => {
+        if (oldBalance === null) oldBalance = cur ?? 0;
         return newBalance;
       });
-
       const delta = newBalance - oldBalance;
       if (delta === 0) return;
-
       await push(ref(db, "state/operations"), {
-        type: "adjust",
-        oldBalance,
-        newBalance,
-        delta,
-        byId: tgUser.id,
-        byName: tgUser.name,
-        timestamp: Date.now()
+        type: "adjust", oldBalance, newBalance, delta,
+        byId: tgUser.id, byName: tgUser.name, timestamp: Date.now()
       });
     }
 
     async function deleteOperation(opId) {
       if (!tgUser || tgUser.id !== ADMIN_ID) return;
-      const confirmed = confirm("Удалить эту запись из журнала? Баланс и календарь не изменятся.");
-      if (!confirmed) return;
-
+      if (!confirm("Удалить эту запись из журнала? Баланс и календарь не изменятся.")) return;
       await remove(ref(db, `state/operations/${opId}`));
     }
 
-    function changeMonth(delta) {
-      let m = currentMonth + delta;
-      let y = currentYear;
-      if (m < 0) { m = 11; y--; }
-      if (m > 11) { m = 0; y++; }
-      currentMonth = m;
-      currentYear = y;
-      updateMonthLabel();
-      renderCalendar();
+    // ---------- Действия: справка ----------
+    function openCertModal() {
+      const cert = globalState.certificate;
+      const today = new Date();
+      const defaultDate = `${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,"0")}-${String(today.getDate()).padStart(2,"0")}`;
+      $("certDate").value = cert?.issueDate || defaultDate;
+      $("certMonths").value = cert?.months || 3;
+      $("deleteCert").classList.toggle("hidden", !cert?.issueDate);
+      $("certModal").classList.remove("hidden");
+    }
+    async function saveCertificate() {
+      const dateVal = $("certDate").value;
+      const monthsVal = parseInt($("certMonths").value, 10);
+      if (!dateVal || !Number.isInteger(monthsVal) || monthsVal < 1) {
+        alert("Заполните дату и срок действия"); return;
+      }
+      await set(ref(db, "state/certificate"), {
+        issueDate: dateVal, months: monthsVal,
+        byId: tgUser.id, byName: tgUser.name, timestamp: Date.now()
+      });
+      $("certModal").classList.add("hidden");
+    }
+    async function deleteCertificate() {
+      if (!confirm("Удалить справку?")) return;
+      await remove(ref(db, "state/certificate"));
+      $("certModal").classList.add("hidden");
     }
 
+    // ---------- Действия: расписание ----------
+    function openScheduleModal() {
+      const days = getScheduleDays();
+      document.querySelectorAll(".schedule-checkboxes input").forEach(cb => {
+        cb.checked = days.includes(parseInt(cb.value));
+      });
+      $("scheduleModal").classList.remove("hidden");
+    }
+    async function saveSchedule() {
+      const checked = [];
+      document.querySelectorAll(".schedule-checkboxes input").forEach(cb => {
+        if (cb.checked) checked.push(parseInt(cb.value));
+      });
+      await set(ref(db, "state/schedule"), { days: checked });
+      $("scheduleModal").classList.add("hidden");
+    }
+
+    // ---------- Навигация ----------
+    function changeMonth(delta) {
+      let m = currentMonth + delta, y = currentYear;
+      if (m < 0) { m = 11; y--; }
+      if (m > 11) { m = 0; y++; }
+      currentMonth = m; currentYear = y;
+      updateMonthLabel(); renderCalendar();
+    }
     function updateMonthLabel() {
       monthLabel.textContent = `${MONTHS[currentMonth]} ${currentYear}`;
     }
 
+    // ---------- Старт ----------
     async function main() {
       if (!initTelegram()) return;
-
-      try {
-        await ensureAuth();
-      } catch (err) {
+      try { await ensureAuth(); }
+      catch (err) {
         showAccessDenied(null, "Ошибка аутентификации Firebase. Проверьте настройки.");
-        console.error(err);
-        return;
+        console.error(err); return;
       }
-
       const now = new Date();
       currentYear = now.getFullYear();
       currentMonth = now.getMonth();
       updateMonthLabel();
-
       subscribeToData();
     }
 
+    // ---------- Обработчики ----------
     $("prevMonth").addEventListener("click", () => changeMonth(-1));
     $("nextMonth").addEventListener("click", () => changeMonth(1));
-    $("topUpBtn").addEventListener("click", () => {
-      topUpInput.value = 10;
-      topUpModal.classList.remove("hidden");
-    });
+    $("scheduleBtn").addEventListener("click", openScheduleModal);
+    $("topUpBtn").addEventListener("click", () => { topUpInput.value = 10; topUpModal.classList.remove("hidden"); });
     $("cancelTopUp").addEventListener("click", () => topUpModal.classList.add("hidden"));
     $("confirmTopUp").addEventListener("click", async () => {
       const val = parseInt(topUpInput.value, 10);
-      if (Number.isInteger(val) && val > 0) {
-        topUpModal.classList.add("hidden");
-        await topUp(val);
-      } else {
-        alert("Введите целое число больше 0");
-      }
+      if (Number.isInteger(val) && val > 0) { topUpModal.classList.add("hidden"); await topUp(val); }
+      else alert("Введите целое число больше 0");
     });
-    topUpModal.addEventListener("click", (e) => {
-      if (e.target === topUpModal) topUpModal.classList.add("hidden");
-    });
+    topUpModal.addEventListener("click", (e) => { if (e.target === topUpModal) topUpModal.classList.add("hidden"); });
 
     editBalanceBtn.addEventListener("click", () => {
       editBalanceInput.value = globalState?.balance ?? 0;
@@ -524,16 +688,20 @@
     $("cancelEditBalance").addEventListener("click", () => editBalanceModal.classList.add("hidden"));
     $("confirmEditBalance").addEventListener("click", async () => {
       const val = parseInt(editBalanceInput.value, 10);
-      if (!Number.isInteger(val)) {
-        alert("Введите целое число");
-        return;
-      }
+      if (!Number.isInteger(val)) { alert("Введите целое число"); return; }
       editBalanceModal.classList.add("hidden");
       await adjustBalance(val);
     });
-    editBalanceModal.addEventListener("click", (e) => {
-      if (e.target === editBalanceModal) editBalanceModal.classList.add("hidden");
-    });
+    editBalanceModal.addEventListener("click", (e) => { if (e.target === editBalanceModal) editBalanceModal.classList.add("hidden"); });
+
+    $("cancelCert").addEventListener("click", () => $("certModal").classList.add("hidden"));
+    $("confirmCert").addEventListener("click", saveCertificate);
+    $("deleteCert").addEventListener("click", deleteCertificate);
+    $("certModal").addEventListener("click", (e) => { if (e.target === $("certModal")) $("certModal").classList.add("hidden"); });
+
+    $("cancelSchedule").addEventListener("click", () => $("scheduleModal").classList.add("hidden"));
+    $("confirmSchedule").addEventListener("click", saveSchedule);
+    $("scheduleModal").addEventListener("click", (e) => { if (e.target === $("scheduleModal")) $("scheduleModal").classList.add("hidden"); });
 
     main();
   </script>
