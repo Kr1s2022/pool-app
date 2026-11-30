@@ -209,23 +209,25 @@
       from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
     // ============================================================
-    // 🔧 НАСТРОЙКИ — ВСТАВЬТЕ СВОИ ЗНАЧЕНИЯ
+    // 🔧 НАСТРОЙКИ
     // ============================================================
-    const ALLOWED_IDS = [160035018, 1338746517]; // ← Два разрешённых Telegram User ID
-	const ADMIN_ID = 160035018;
-	const USER_CREDENTIALS = {
- 	 160035018: { email: "user1@pool.local", password: "123456" },
- 	 987654321: { email: "user2@pool.local", password: "123456" }
-	};
+    const ALLOWED_IDS = [160035018, 1338746517];
+    const ADMIN_ID = 160035018;
+
+    const USER_CREDENTIALS = {
+      160035018:  { email: "user1@pool.local", password: "123456" },
+      1338746517: { email: "user2@pool.local", password: "123456" }
+    };
+
     const firebaseConfig = {
       apiKey: "AIzaSyCehSHx8vfJuaZyYfd-dCsDZJpvqnPyoww",
-	  authDomain: "pool-info-d1061.firebaseapp.com",
-	  databaseURL: "https://pool-info-d1061-default-rtdb.europe-west1.firebasedatabase.app",
-	  projectId: "pool-info-d1061",
-	  storageBucket: "pool-info-d1061.firebasestorage.app",
-	  messagingSenderId: "177292616672",
-	  appId: "1:177292616672:web:035cf55614fc27288dc185",
-	  measurementId: "G-8DZHJKMVRE"
+      authDomain: "pool-info-d1061.firebaseapp.com",
+      databaseURL: "https://pool-info-d1061-default-rtdb.europe-west1.firebasedatabase.app",
+      projectId: "pool-info-d1061",
+      storageBucket: "pool-info-d1061.firebasestorage.app",
+      messagingSenderId: "177292616672",
+      appId: "1:177292616672:web:035cf55614fc27288dc185",
+      measurementId: "G-8DZHJKMVRE"
     };
     // ============================================================
 
@@ -257,9 +259,8 @@
     const MONTHS = ["Январь","Февраль","Март","Апрель","Май","Июнь","Июль","Август","Сентябрь","Октябрь","Ноябрь","Декабрь"];
     const SHORT_MONTHS = ["янв","фев","мар","апр","мая","июн","июл","авг","сен","окт","ноя","дек"];
     const WEEKDAYS = ["Пн","Вт","Ср","Чт","Пт","Сб","Вс"];
-    const DEFAULT_SCHEDULE = [1, 3]; // Пн, Ср
+    const DEFAULT_SCHEDULE = [1, 3];
 
-    // ---------- Утилиты ----------
     function formatDateKey(y, m, d) {
       return `${y}-${String(m+1).padStart(2,"0")}-${String(d).padStart(2,"0")}`;
     }
@@ -285,7 +286,6 @@
       return day === 0 ? 7 : day;
     }
 
-    // ---------- Telegram ----------
     function initTelegram() {
       const tg = window.Telegram?.WebApp;
       if (!tg) {
@@ -325,19 +325,36 @@
     }
 
     function subscribeToData() {
-      onValue(ref(db, "state"), (snapshot) => {
+      const stateRef = ref(db, "state");
+
+      const timeoutId = setTimeout(() => {
+        loadingEl.textContent = "Загрузка зависла. Проверьте консоль (Ctrl+Shift+I).";
+        loadingEl.style.color = "var(--destructive)";
+      }, 10000);
+
+      onValue(stateRef, (snapshot) => {
+        clearTimeout(timeoutId);
         globalState = snapshot.val();
         if (!globalState) {
-          set(ref(db, "state"), { balance: 0, marked: {} });
+          set(stateRef, { balance: 0, marked: {} });
           return;
         }
-        renderAll();
-        loadingEl.classList.add("hidden");
-        appEl.classList.remove("hidden");
+        try {
+          renderAll();
+          loadingEl.classList.add("hidden");
+          appEl.classList.remove("hidden");
+        } catch (e) {
+          console.error("renderAll CRASHED:", e);
+          loadingEl.textContent = "Ошибка отрисовки: " + e.message;
+          loadingEl.style.color = "var(--destructive)";
+        }
+      }, (error) => {
+        clearTimeout(timeoutId);
+        console.error("Firebase onValue ERROR:", error);
+        showAccessDenied(null, "Ошибка Firebase: " + error.message);
       });
     }
 
-    // ---------- Рендер: общий ----------
     function renderAll() {
       if (!globalState) return;
       balanceEl.textContent = globalState.balance ?? 0;
@@ -348,7 +365,6 @@
       renderHistory();
     }
 
-    // ---------- Рендер: справка ----------
     function renderCertificate() {
       const cert = globalState.certificate;
       if (!cert || !cert.issueDate) {
@@ -386,7 +402,6 @@
       $("editCertBtn").addEventListener("click", openCertModal);
     }
 
-    // ---------- Рендер: календарь ----------
     function getScheduleDays() {
       return globalState?.schedule?.days || DEFAULT_SCHEDULE;
     }
@@ -444,7 +459,6 @@
       }
     }
 
-    // ---------- Рендер: статистика ----------
     function renderStats() {
       const marked = globalState.marked || {};
       const byMonth = {};
@@ -481,7 +495,6 @@
         ${monthRows ? `<details class="stat-details"><summary>История по месяцам</summary>${monthRows}</details>` : ""}`;
     }
 
-    // ---------- Рендер: история ----------
     function renderHistory() {
       historyList.innerHTML = "";
       const ops = globalState.operations;
@@ -540,7 +553,6 @@
       });
     }
 
-    // ---------- Действия: календарь ----------
     async function toggleDay(dateKey, isMarked, isPlanned) {
       if (!tgUser) return;
       const displayDate = formatShortDate(dateKey);
@@ -565,7 +577,6 @@
       }
     }
 
-    // ---------- Действия: баланс ----------
     async function topUp(amount) {
       if (!tgUser || !Number.isInteger(amount) || amount < 1) return;
       await runTransaction(ref(db, "state/balance"), (b) => (b || 0) + amount);
@@ -597,7 +608,6 @@
       await remove(ref(db, `state/operations/${opId}`));
     }
 
-    // ---------- Действия: справка ----------
     function openCertModal() {
       const cert = globalState.certificate;
       const today = new Date();
@@ -625,7 +635,6 @@
       $("certModal").classList.add("hidden");
     }
 
-    // ---------- Действия: расписание ----------
     function openScheduleModal() {
       const days = getScheduleDays();
       document.querySelectorAll(".schedule-checkboxes input").forEach(cb => {
@@ -642,7 +651,6 @@
       $("scheduleModal").classList.add("hidden");
     }
 
-    // ---------- Навигация ----------
     function changeMonth(delta) {
       let m = currentMonth + delta, y = currentYear;
       if (m < 0) { m = 11; y--; }
@@ -654,7 +662,6 @@
       monthLabel.textContent = `${MONTHS[currentMonth]} ${currentYear}`;
     }
 
-    // ---------- Старт ----------
     async function main() {
       if (!initTelegram()) return;
       try { await ensureAuth(); }
@@ -669,7 +676,6 @@
       subscribeToData();
     }
 
-    // ---------- Обработчики ----------
     $("prevMonth").addEventListener("click", () => changeMonth(-1));
     $("nextMonth").addEventListener("click", () => changeMonth(1));
     $("scheduleBtn").addEventListener("click", openScheduleModal);
