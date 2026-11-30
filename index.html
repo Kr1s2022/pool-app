@@ -16,79 +16,113 @@
       --secondary-bg: var(--tg-theme-secondary-bg-color, #f1f1f1);
       --section-bg: var(--tg-theme-section-bg-color, #ffffff);
       --destructive: var(--tg-theme-destructive-text-color, #e53935);
+      --warning: #ed6c02;
+      --success: #2e7d32;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
-    body { background: var(--bg); color: var(--text); padding: 16px; padding-bottom: 40px; min-height: 100vh; }
-    .card { background: var(--section-bg); border-radius: 16px; padding: 20px; margin-bottom: 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.06); }
-    .balance-label { font-size: 15px; color: var(--hint); margin-bottom: 4px; }
-    .balance-row { display: flex; align-items: baseline; gap: 8px; }
-    .balance-number { font-size: 42px; font-weight: 800; line-height: 1.1; }
-    .btn-edit { background: none; border: none; font-size: 18px; cursor: pointer; padding: 4px; color: var(--hint); }
+    body { background: var(--bg); color: var(--text); padding: 16px; padding-bottom: 40px; min-height: 100vh; -webkit-font-smoothing: antialiased; }
+    .card { background: var(--section-bg); border-radius: 18px; padding: 20px; margin-bottom: 14px; box-shadow: 0 2px 8px rgba(0,0,0,0.04); }
+
+    /* ---------- Баланс ---------- */
+    .balance-card { position: relative; overflow: hidden; background: linear-gradient(135deg, var(--section-bg) 0%, var(--secondary-bg) 140%); }
+    .balance-card::before { content: ''; position: absolute; top: -60px; right: -40px; width: 180px; height: 180px; border-radius: 50%; background: var(--button); opacity: 0.09; pointer-events: none; }
+    .balance-label { font-size: 14px; color: var(--hint); margin-bottom: 4px; position: relative; }
+    .balance-row { display: flex; align-items: center; gap: 10px; position: relative; }
+    .balance-number { font-size: 52px; font-weight: 800; line-height: 1; letter-spacing: -1px; }
+    .btn-edit { background: var(--secondary-bg); border: none; font-size: 16px; cursor: pointer; padding: 6px 8px; border-radius: 8px; color: var(--hint); line-height: 1; }
     .btn-edit:active { opacity: 0.6; }
-    .btn { display: inline-flex; align-items: center; justify-content: center; width: 100%; padding: 14px; border-radius: 12px; border: none; font-size: 16px; font-weight: 600; cursor: pointer; background: var(--button); color: var(--button-text); margin-top: 16px; }
-    .btn:active { opacity: 0.8; }
+    .forecast { font-size: 14px; color: var(--hint); margin-top: 8px; position: relative; }
+    .forecast.warn { color: var(--warning); font-weight: 600; }
+    .forecast.danger { color: var(--destructive); font-weight: 600; }
+
+    .btn { display: inline-flex; align-items: center; justify-content: center; width: 100%; padding: 14px; border-radius: 14px; border: none; font-size: 16px; font-weight: 600; cursor: pointer; background: var(--button); color: var(--button-text); margin-top: 16px; transition: opacity 0.15s, transform 0.05s; }
+    .btn:active { opacity: 0.85; transform: scale(0.99); }
     .btn-secondary { background: var(--secondary-bg); color: var(--text); }
-    .calendar-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
-    .calendar-header button { background: none; border: none; font-size: 22px; cursor: pointer; color: var(--link); padding: 8px; }
+
+    /* ---------- Календарь ---------- */
+    .calendar-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+    .calendar-header button { background: none; border: none; font-size: 24px; cursor: pointer; color: var(--link); padding: 6px 12px; border-radius: 8px; }
+    .calendar-header button:active { background: var(--secondary-bg); }
     .calendar-title-row { display: flex; align-items: center; gap: 8px; }
-    .schedule-btn { background: var(--secondary-bg); color: var(--link); border: none; border-radius: 8px; padding: 6px 10px; font-size: 13px; font-weight: 600; cursor: pointer; }
-    .calendar-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; }
-    .calendar-grid .weekday { font-size: 12px; color: var(--hint); padding: 4px 0; font-weight: 500; }
-    .day { aspect-ratio: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: 12px; cursor: pointer; font-size: 15px; position: relative; background: var(--secondary-bg); color: var(--text); transition: background 0.15s; }
+    .calendar-title-row strong { font-size: 16px; }
+    .schedule-btn { background: var(--secondary-bg); color: var(--link); border: none; border-radius: 10px; padding: 6px 12px; font-size: 13px; font-weight: 600; cursor: pointer; }
+    .schedule-btn:active { opacity: 0.7; }
+    .calendar-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; text-align: center; }
+    .calendar-grid .weekday { font-size: 11px; color: var(--hint); padding: 4px 0; font-weight: 600; text-transform: uppercase; letter-spacing: 0.4px; }
+    .day { aspect-ratio: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: 12px; cursor: pointer; font-size: 15px; position: relative; background: var(--secondary-bg); color: var(--text); transition: transform 0.08s, background 0.15s; }
+    .day:active:not(.empty) { transform: scale(0.94); }
     .day.empty { background: transparent; cursor: default; }
-    .day.today { outline: 2px solid var(--link); outline-offset: -2px; }
+    .day.today { outline: 2px solid var(--link); outline-offset: -2px; font-weight: 700; }
     .day.marked { background: var(--button); color: var(--button-text); font-weight: 700; }
     .day.planned { background: transparent; border: 2px dashed var(--link); color: var(--link); }
-    .day .who { font-size: 9px; line-height: 1; opacity: 0.85; margin-top: 2px; }
-    .day .plan-label { font-size: 9px; opacity: 0.7; line-height: 1; margin-top: 1px; }
-    .history-item { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--secondary-bg); font-size: 14px; gap: 6px; }
-    .history-item:last-child { border-bottom: none; }
-    .history-item .action { color: var(--hint); }
-    .history-item .plus { color: #2e7d32; font-weight: 600; flex-shrink: 0; }
-    .history-item .minus { color: var(--destructive); font-weight: 600; flex-shrink: 0; }
-    .history-item .text { flex: 1; min-width: 0; }
-    .delete-op { background: none; border: none; color: var(--hint); font-size: 20px; padding: 0 4px; cursor: pointer; line-height: 1; flex-shrink: 0; }
-    .delete-op:active { color: var(--destructive); }
-    .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; padding: 20px; z-index: 100; }
-    .modal { background: var(--section-bg); border-radius: 20px; padding: 24px; width: 100%; max-width: 380px; }
-    .modal h3 { margin-bottom: 12px; font-size: 18px; }
-    .modal input { width: 100%; padding: 12px; border-radius: 12px; border: 2px solid var(--secondary-bg); background: var(--bg); color: var(--text); font-size: 16px; margin-bottom: 12px; }
-    .modal input[type="number"] { text-align: center; font-size: 18px; }
-    .modal .row { display: flex; gap: 10px; }
-    .modal .row .btn { margin-top: 0; }
-    .modal-label { display: block; font-size: 13px; color: var(--hint); margin-bottom: 6px; }
-    .modal-hint { font-size: 13px; color: var(--hint); margin-bottom: 10px; }
-    .hidden { display: none; }
-    .access-denied { text-align: center; padding: 60px 20px; }
-    .access-denied h2 { margin-bottom: 12px; color: var(--destructive); }
-    .spinner { text-align: center; padding: 60px; color: var(--hint); }
+    .day .who { font-size: 9px; line-height: 1; opacity: 0.9; margin-top: 2px; font-weight: 500; }
+    .day .plan-label { font-size: 8px; opacity: 0.75; line-height: 1; margin-top: 1px; text-transform: uppercase; letter-spacing: 0.3px; }
 
-    /* Справка */
+    /* ---------- Справка ---------- */
     .cert-row { display: flex; align-items: center; gap: 12px; }
     .cert-icon { font-size: 28px; }
     .cert-body { flex: 1; }
     .cert-title { font-weight: 600; font-size: 15px; margin-bottom: 3px; }
-    .cert-dates { font-size: 13px; color: var(--hint); margin-bottom: 3px; }
+    .cert-dates { font-size: 13px; color: var(--hint); margin-bottom: 4px; }
     .cert-status { font-size: 14px; font-weight: 600; }
-    .cert-status.ok { color: #2e7d32; }
-    .cert-status.expiring { color: #ed6c02; }
+    .cert-status.ok { color: var(--success); }
+    .cert-status.expiring { color: var(--warning); }
     .cert-status.expired { color: var(--destructive); }
     .cert-empty { display: flex; justify-content: space-between; align-items: center; font-size: 14px; color: var(--hint); }
-    .btn-link { background: none; border: none; color: var(--link); font-size: 14px; font-weight: 600; cursor: pointer; padding: 4px 8px; }
+    .btn-link { background: var(--secondary-bg); border: none; color: var(--link); font-size: 13px; font-weight: 600; cursor: pointer; padding: 8px 14px; border-radius: 10px; }
 
-    /* Расписание */
-    .schedule-checkboxes { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
-    .schedule-checkboxes label { display: flex; align-items: center; gap: 6px; padding: 8px 14px; background: var(--secondary-bg); border-radius: 10px; font-size: 14px; cursor: pointer; user-select: none; }
-    .schedule-checkboxes input { cursor: pointer; }
-
-    /* Статистика */
+    /* ---------- Статистика ---------- */
+    .card-title { font-size: 16px; font-weight: 700; margin-bottom: 12px; }
+    .month-title { font-size: 13px; color: var(--hint); margin-bottom: 8px; font-weight: 500; }
+    .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
+    .stat-block { background: var(--secondary-bg); border-radius: 12px; padding: 12px 8px; text-align: center; }
+    .stat-value { font-size: 22px; font-weight: 700; line-height: 1.1; }
+    .stat-value.warn { color: var(--warning); }
+    .stat-value.danger { color: var(--destructive); }
+    .stat-value.muted { color: var(--hint); }
+    .stat-of { font-size: 14px; color: var(--hint); font-weight: 500; }
+    .stat-label { font-size: 10px; color: var(--hint); margin-top: 4px; text-transform: uppercase; letter-spacing: 0.3px; }
     .stat-line { display: flex; justify-content: space-between; padding: 8px 0; font-size: 14px; border-bottom: 1px solid var(--secondary-bg); }
     .stat-line:last-of-type { border-bottom: none; }
     .stat-line strong { font-weight: 700; }
-    .stat-sub { color: var(--hint); font-size: 13px; padding-left: 12px; border-bottom: none; }
-    .stat-details { margin-top: 10px; font-size: 13px; color: var(--hint); }
-    .stat-details summary { cursor: pointer; padding: 6px 0; color: var(--link); font-weight: 500; }
-    .stat-month-row { display: flex; justify-content: space-between; padding: 4px 0; }
+    .stat-details { margin-top: 8px; font-size: 13px; }
+    .stat-details summary { cursor: pointer; padding: 8px 0; color: var(--link); font-weight: 600; user-select: none; }
+    .stat-month-row { display: flex; justify-content: space-between; padding: 6px 0; color: var(--hint); }
+    .stat-month-row .miss { color: var(--warning); }
+
+    /* ---------- История ---------- */
+    .history-item { display: flex; justify-content: space-between; align-items: center; padding: 11px 0; border-bottom: 1px solid var(--secondary-bg); font-size: 14px; gap: 6px; }
+    .history-item:last-child { border-bottom: none; }
+    .history-item .action { color: var(--hint); }
+    .history-item .plus { color: var(--success); font-weight: 600; flex-shrink: 0; }
+    .history-item .minus { color: var(--destructive); font-weight: 600; flex-shrink: 0; }
+    .history-item .text { flex: 1; min-width: 0; }
+    .delete-op { background: none; border: none; color: var(--hint); font-size: 20px; padding: 0 6px; cursor: pointer; line-height: 1; flex-shrink: 0; }
+    .delete-op:active { color: var(--destructive); }
+
+    /* ---------- Модалки ---------- */
+    .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.55); display: flex; align-items: center; justify-content: center; padding: 20px; z-index: 100; animation: fadeIn 0.15s; }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    .modal { background: var(--section-bg); border-radius: 20px; padding: 24px; width: 100%; max-width: 380px; animation: slideUp 0.2s; }
+    @keyframes slideUp { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+    .modal h3 { margin-bottom: 14px; font-size: 18px; }
+    .modal input { width: 100%; padding: 13px; border-radius: 12px; border: 2px solid var(--secondary-bg); background: var(--bg); color: var(--text); font-size: 16px; margin-bottom: 12px; }
+    .modal input:focus { outline: none; border-color: var(--link); }
+    .modal input[type="number"] { text-align: center; font-size: 20px; font-weight: 600; }
+    .modal .row { display: flex; gap: 10px; margin-top: 4px; }
+    .modal .row .btn { margin-top: 0; }
+    .modal-label { display: block; font-size: 13px; color: var(--hint); margin-bottom: 6px; font-weight: 500; }
+    .modal-hint { font-size: 13px; color: var(--hint); margin-bottom: 12px; line-height: 1.4; }
+    .hidden { display: none !important; }
+    .access-denied { text-align: center; padding: 60px 20px; }
+    .access-denied h2 { margin-bottom: 12px; color: var(--destructive); }
+    .spinner { text-align: center; padding: 60px; color: var(--hint); }
+
+    /* ---------- Расписание ---------- */
+    .schedule-checkboxes { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+    .schedule-checkboxes label { display: flex; align-items: center; gap: 6px; padding: 10px 16px; background: var(--secondary-bg); border-radius: 12px; font-size: 14px; cursor: pointer; user-select: none; font-weight: 500; }
+    .schedule-checkboxes label:has(input:checked) { background: var(--button); color: var(--button-text); }
+    .schedule-checkboxes input { cursor: pointer; }
   </style>
 </head>
 <body>
@@ -101,20 +135,18 @@
   </div>
 
   <div id="app" class="hidden">
-    <!-- 1. Баланс -->
-    <div class="card">
+    <div class="card balance-card">
       <div class="balance-label">Осталось занятий</div>
       <div class="balance-row">
         <div class="balance-number" id="balance">—</div>
-        <button class="btn-edit hidden" id="editBalanceBtn" title="Редактировать баланс">✏️</button>
+        <button class="btn-edit hidden" id="editBalanceBtn" title="Редактировать">✏️</button>
       </div>
+      <div class="forecast" id="forecast"></div>
       <button class="btn" id="topUpBtn">Пополнить баланс</button>
     </div>
 
-    <!-- 2. Справка -->
     <div class="card" id="certificateCard"></div>
 
-    <!-- 3. Календарь -->
     <div class="card">
       <div class="calendar-header">
         <button id="prevMonth">‹</button>
@@ -127,20 +159,17 @@
       <div class="calendar-grid" id="calendarGrid"></div>
     </div>
 
-    <!-- 4. Статистика -->
     <div class="card">
-      <h3 style="font-size:16px; margin-bottom:8px;">📊 Статистика</h3>
+      <div class="card-title">📊 Статистика</div>
       <div id="statsBody"></div>
     </div>
 
-    <!-- 5. История -->
     <div class="card">
-      <h3 style="font-size:16px; margin-bottom:8px;">Последние операции</h3>
+      <div class="card-title">История операций</div>
       <div id="historyList"></div>
     </div>
   </div>
 
-  <!-- Модалка: пополнение -->
   <div id="topUpModal" class="modal-overlay hidden">
     <div class="modal">
       <h3>Пополнить баланс</h3>
@@ -152,7 +181,6 @@
     </div>
   </div>
 
-  <!-- Модалка: редактирование баланса -->
   <div id="editBalanceModal" class="modal-overlay hidden">
     <div class="modal">
       <h3>Изменить баланс</h3>
@@ -164,7 +192,6 @@
     </div>
   </div>
 
-  <!-- Модалка: справка -->
   <div id="certModal" class="modal-overlay hidden">
     <div class="modal">
       <h3>Справка в бассейн</h3>
@@ -180,11 +207,10 @@
     </div>
   </div>
 
-  <!-- Модалка: расписание -->
   <div id="scheduleModal" class="modal-overlay hidden">
     <div class="modal">
       <h3>Расписание занятий</h3>
-      <p class="modal-hint">Отметьте дни, когда вы обычно ходите в бассейн. Они будут подсвечены пунктиром как план.</p>
+      <p class="modal-hint">Отметьте дни, когда обычно ходите. Они будут подсвечены пунктиром как план.</p>
       <div class="schedule-checkboxes">
         <label><input type="checkbox" value="1">Пн</label>
         <label><input type="checkbox" value="2">Вт</label>
@@ -205,7 +231,7 @@
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getDatabase, ref, onValue, push, set, remove, runTransaction }
       from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
-    import { getAuth, signInWithEmailAndPassword, onAuthStateChanged }
+    import { getAuth, signInWithEmailAndPassword }
       from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
     // ============================================================
@@ -240,6 +266,7 @@
     const accessDeniedEl = $("accessDenied");
     const appEl = $("app");
     const balanceEl = $("balance");
+    const forecastEl = $("forecast");
     const editBalanceBtn = $("editBalanceBtn");
     const calendarGrid = $("calendarGrid");
     const monthLabel = $("monthLabel");
@@ -261,6 +288,7 @@
     const WEEKDAYS = ["Пн","Вт","Ср","Чт","Пт","Сб","Вс"];
     const DEFAULT_SCHEDULE = [1, 3];
 
+    // ---------- Утилиты ----------
     function formatDateKey(y, m, d) {
       return `${y}-${String(m+1).padStart(2,"0")}-${String(d).padStart(2,"0")}`;
     }
@@ -285,29 +313,27 @@
       const day = new Date(y, m, d).getDay();
       return day === 0 ? 7 : day;
     }
-
-    function initTelegram() {
-      const tg = window.Telegram?.WebApp;
-      if (!tg) {
-        showAccessDenied(null, "Приложение должно быть открыто внутри Telegram.");
-        return false;
-      }
-      tg.ready();
-      tg.expand();
-      const user = tg.initDataUnsafe?.user;
-      if (!user || !user.id) {
-        showAccessDenied(null, "Не удалось получить данные пользователя Telegram.");
-        return false;
-      }
-      tgUser = { id: user.id, name: user.first_name || "Пользователь" };
-      userNames[tgUser.id] = tgUser.name;
-      if (!ALLOWED_IDS.includes(user.id)) {
-        showAccessDenied(user.id);
-        return false;
-      }
-      return true;
+    function pluralRu(n, forms) {
+      const abs = Math.abs(n);
+      const a = abs % 100, b = abs % 10;
+      if (a > 10 && a < 20) return forms[2];
+      if (b > 1 && b < 5) return forms[1];
+      if (b === 1) return forms[0];
+      return forms[2];
     }
 
+    // ---------- Telegram ----------
+    function initTelegram() {
+      const tg = window.Telegram?.WebApp;
+      if (!tg) { showAccessDenied(null, "Приложение должно быть открыто внутри Telegram."); return false; }
+      tg.ready(); tg.expand();
+      const user = tg.initDataUnsafe?.user;
+      if (!user || !user.id) { showAccessDenied(null, "Не удалось получить данные пользователя Telegram."); return false; }
+      tgUser = { id: user.id, name: user.first_name || "Пользователь" };
+      userNames[tgUser.id] = tgUser.name;
+      if (!ALLOWED_IDS.includes(user.id)) { showAccessDenied(user.id); return false; }
+      return true;
+    }
     function showAccessDenied(telegramId, customMessage) {
       loadingEl.classList.add("hidden");
       appEl.classList.add("hidden");
@@ -315,7 +341,6 @@
       if (telegramId) $("yourId").textContent = `Ваш Telegram ID: ${telegramId}`;
       else if (customMessage) $("yourId").textContent = customMessage;
     }
-
     async function ensureAuth() {
       if (auth.currentUser) return auth.currentUser;
       const creds = USER_CREDENTIALS[tgUser.id];
@@ -326,19 +351,14 @@
 
     function subscribeToData() {
       const stateRef = ref(db, "state");
-
       const timeoutId = setTimeout(() => {
         loadingEl.textContent = "Загрузка зависла. Проверьте консоль (Ctrl+Shift+I).";
         loadingEl.style.color = "var(--destructive)";
       }, 10000);
-
       onValue(stateRef, (snapshot) => {
         clearTimeout(timeoutId);
         globalState = snapshot.val();
-        if (!globalState) {
-          set(stateRef, { balance: 0, marked: {} });
-          return;
-        }
+        if (!globalState) { set(stateRef, { balance: 0, marked: {} }); return; }
         try {
           renderAll();
           loadingEl.classList.add("hidden");
@@ -355,14 +375,73 @@
       });
     }
 
+    // ---------- Рендер ----------
     function renderAll() {
       if (!globalState) return;
       balanceEl.textContent = globalState.balance ?? 0;
       editBalanceBtn.classList.toggle("hidden", !(tgUser && tgUser.id === ADMIN_ID));
+      renderForecast();
       renderCertificate();
       renderCalendar();
       renderStats();
       renderHistory();
+    }
+
+    function getScheduleDays() {
+      return globalState?.schedule?.days || DEFAULT_SCHEDULE;
+    }
+
+    function renderForecast() {
+      const balance = globalState.balance ?? 0;
+      const scheduleDays = getScheduleDays();
+
+      if (!scheduleDays || scheduleDays.length === 0) {
+        forecastEl.textContent = "Настройте план для прогноза";
+        forecastEl.className = "forecast";
+        return;
+      }
+
+      if (balance <= 0) {
+        if (balance === 0) {
+          forecastEl.textContent = "Пора пополнить баланс";
+        } else {
+          const n = Math.abs(balance);
+          forecastEl.textContent = `Долг: ${n} ${pluralRu(n, ['занятие','занятия','занятий'])}`;
+        }
+        forecastEl.className = "forecast danger";
+        return;
+      }
+
+      const today = new Date(); today.setHours(0,0,0,0);
+      let remaining = balance;
+      let cursor = new Date(today);
+      let lastDate = null;
+
+      // Отступаем от сегодня, считаем запланированные дни
+      for (let i = 0; i < 1200 && remaining > 0; i++) {
+        const dow = cursor.getDay() === 0 ? 7 : cursor.getDay();
+        if (scheduleDays.includes(dow)) {
+          remaining--;
+          lastDate = new Date(cursor);
+        }
+        cursor.setDate(cursor.getDate() + 1);
+      }
+
+      if (!lastDate) {
+        forecastEl.textContent = "Нет предстоящих дней по плану";
+        forecastEl.className = "forecast warn";
+        return;
+      }
+
+      const totalDays = Math.ceil((lastDate - today) / 86400000);
+      const weeks = Math.floor(totalDays / 7);
+
+      if (weeks >= 1) {
+        forecastEl.textContent = `Хватит на ~${weeks} ${pluralRu(weeks, ['неделю','недели','недель'])} — до ${formatDateRu(lastDate)}`;
+      } else {
+        forecastEl.textContent = `Хватит на ${totalDays} ${pluralRu(totalDays, ['день','дня','дней'])} — до ${formatDateRu(lastDate)}`;
+      }
+      forecastEl.className = "forecast";
     }
 
     function renderCertificate() {
@@ -384,10 +463,10 @@
       const daysLeft = Math.ceil((expDay - today) / 86400000);
 
       let cls = "ok", text;
-      if (daysLeft < 0) { cls = "expired"; text = `Истекла ${Math.abs(daysLeft)} дн. назад`; }
+      if (daysLeft < 0) { cls = "expired"; text = `Истекла ${Math.abs(daysLeft)} ${pluralRu(Math.abs(daysLeft),['день','дня','дней'])} назад`; }
       else if (daysLeft === 0) { cls = "expiring"; text = "Истекает сегодня"; }
-      else if (daysLeft <= 30) { cls = "expiring"; text = `Осталось ${daysLeft} дн.`; }
-      else { text = `Осталось ${daysLeft} дн.`; }
+      else if (daysLeft <= 30) { cls = "expiring"; text = `Осталось ${daysLeft} ${pluralRu(daysLeft,['день','дня','дней'])}`; }
+      else { text = `Осталось ${daysLeft} ${pluralRu(daysLeft,['день','дня','дней'])}`; }
 
       certificateCard.innerHTML = `
         <div class="cert-row">
@@ -400,10 +479,6 @@
           <button class="btn-edit" id="editCertBtn" title="Изменить">✏️</button>
         </div>`;
       $("editCertBtn").addEventListener("click", openCertModal);
-    }
-
-    function getScheduleDays() {
-      return globalState?.schedule?.days || DEFAULT_SCHEDULE;
     }
 
     function renderCalendar() {
@@ -459,19 +534,36 @@
       }
     }
 
+    // ---------- Статистика ----------
+    function computeMonthStats(marked, year, month, scheduleDays, today) {
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+      let planned = 0, markedCount = 0, missed = 0, extra = 0, markedPlanned = 0;
+      for (let d = 1; d <= daysInMonth; d++) {
+        const key = formatDateKey(year, month, d);
+        const isMarked = !!marked[key];
+        const dow = getDow(year, month, d);
+        const isPlanned = scheduleDays.includes(dow);
+        const date = new Date(year, month, d);
+        const isPast = date < today;
+
+        if (isPlanned) planned++;
+        if (isMarked) {
+          markedCount++;
+          if (isPlanned) markedPlanned++;
+          else extra++;
+        } else if (isPlanned && isPast) {
+          missed++;
+        }
+      }
+      return { planned, markedCount, missed, extra, markedPlanned };
+    }
+
     function renderStats() {
       const marked = globalState.marked || {};
-      const byMonth = {};
-      Object.entries(marked).forEach(([dateKey, info]) => {
-        const m = dateKey.slice(0, 7);
-        if (!byMonth[m]) byMonth[m] = { total: 0, users: {} };
-        byMonth[m].total++;
-        const name = info.name || "Аноним";
-        byMonth[m].users[name] = (byMonth[m].users[name] || 0) + 1;
-      });
-      const totalVisits = Object.keys(marked).length;
-      const cmKey = `${currentYear}-${String(currentMonth + 1).padStart(2, "0")}`;
-      const cm = byMonth[cmKey] || { total: 0, users: {} };
+      const scheduleDays = getScheduleDays();
+      const today = new Date(); today.setHours(0,0,0,0);
+
+      const cm = computeMonthStats(marked, currentYear, currentMonth, scheduleDays, today);
 
       const ops = globalState.operations || {};
       let topupsCount = 0, topupsSum = 0;
@@ -479,22 +571,47 @@
         if (op.type === "topup") { topupsCount++; topupsSum += op.amount || 0; }
       });
 
-      const usersLine = Object.entries(cm.users).map(([n, c]) => `${n}: ${c}`).join(" · ") || "—";
+      // История по месяцам: берём все месяцы, где есть отметки
+      const monthsWithMarks = new Set(Object.keys(marked).map(k => k.slice(0, 7)));
+      monthsWithMarks.add(`${currentYear}-${String(currentMonth+1).padStart(2,'0')}`);
+      const sortedMonths = Array.from(monthsWithMarks).sort().reverse().slice(0, 8);
 
-      const sortedMonths = Object.keys(byMonth).sort().reverse().slice(0, 6);
-      const monthRows = sortedMonths.map(m => {
-        const [y, mo] = m.split("-");
-        return `<div class="stat-month-row"><span>${SHORT_MONTHS[parseInt(mo)-1]} ${y}</span><span>${byMonth[m].total}</span></div>`;
+      const historyRows = sortedMonths.map(mk => {
+        const [yStr, mStr] = mk.split("-");
+        const y = parseInt(yStr, 10), m = parseInt(mStr, 10) - 1;
+        const s = computeMonthStats(marked, y, m, scheduleDays, today);
+        if (s.planned === 0 && s.markedCount === 0) return "";
+        const isCurrent = (y === currentYear && m === currentMonth);
+        const label = isCurrent ? `Этот месяц` : `${SHORT_MONTHS[m]} ${y}`;
+        const extraStr = s.extra > 0 ? ` · <span class="miss">вне ${s.extra}</span>` : "";
+        return `<div class="stat-month-row">
+          <span>${label}</span>
+          <span><strong>${s.markedPlanned}/${s.planned}</strong>${extraStr} · проп: <span class="miss">${s.missed}</span></span>
+        </div>`;
       }).join("");
 
       statsBody.innerHTML = `
-        <div class="stat-line"><span>В этом месяце</span><strong>${cm.total}</strong></div>
-        <div class="stat-line stat-sub">${usersLine}</div>
-        <div class="stat-line"><span>Всего отмечено</span><strong>${totalVisits}</strong></div>
+        <div class="month-title">${MONTHS[currentMonth]} ${currentYear}</div>
+        <div class="stats-grid">
+          <div class="stat-block">
+            <div class="stat-value">${cm.markedPlanned}<span class="stat-of">/${cm.planned}</span></div>
+            <div class="stat-label">по плану</div>
+          </div>
+          <div class="stat-block">
+            <div class="stat-value ${cm.missed > 0 ? 'warn' : 'muted'}">${cm.missed}</div>
+            <div class="stat-label">пропущено</div>
+          </div>
+          <div class="stat-block">
+            <div class="stat-value ${cm.extra > 0 ? '' : 'muted'}">${cm.extra}</div>
+            <div class="stat-label">вне плана</div>
+          </div>
+        </div>
+        <div class="stat-line"><span>Всего отмечено</span><strong>${Object.keys(marked).length}</strong></div>
         <div class="stat-line"><span>Пополнений</span><strong>${topupsCount} (на ${topupsSum} занятий)</strong></div>
-        ${monthRows ? `<details class="stat-details"><summary>История по месяцам</summary>${monthRows}</details>` : ""}`;
+        ${historyRows ? `<details class="stat-details"><summary>История по месяцам</summary>${historyRows}</details>` : ""}`;
     }
 
+    // ---------- История операций ----------
     function renderHistory() {
       historyList.innerHTML = "";
       const ops = globalState.operations;
@@ -517,19 +634,14 @@
         const opDate = op.timestamp ? new Date(op.timestamp).toLocaleDateString("ru-RU", { day: "numeric", month: "short" }) : "";
         let label = "", sign = "", cls = "";
 
-        if (op.type === "topup") {
-          label = `Пополнение (+${op.amount})`; sign = `+${op.amount}`; cls = "plus";
-        } else if (op.type === "visit") {
-          label = `Посещение ${formatShortDate(op.dateKey)} (−1)`; sign = "−1"; cls = "minus";
-        } else if (op.type === "cancel") {
-          label = `Отмена посещения ${formatShortDate(op.dateKey)} (+1)`; sign = "+1"; cls = "plus";
-        } else if (op.type === "adjust") {
+        if (op.type === "topup") { label = `Пополнение (+${op.amount})`; sign = `+${op.amount}`; cls = "plus"; }
+        else if (op.type === "visit") { label = `Посещение ${formatShortDate(op.dateKey)} (−1)`; sign = "−1"; cls = "minus"; }
+        else if (op.type === "cancel") { label = `Отмена посещения ${formatShortDate(op.dateKey)} (+1)`; sign = "+1"; cls = "plus"; }
+        else if (op.type === "adjust") {
           const signStr = op.delta > 0 ? `+${op.delta}` : `${op.delta}`;
           label = `Корректировка баланса: ${op.oldBalance} → ${op.newBalance} (${signStr})`;
           sign = signStr; cls = op.delta > 0 ? "plus" : "minus";
-        } else {
-          label = op.type;
-        }
+        } else { label = op.type; }
 
         const who = op.byName ? `[${op.byName}]` : "";
         const textSpan = document.createElement("span");
@@ -553,39 +665,28 @@
       });
     }
 
+    // ---------- Действия ----------
     async function toggleDay(dateKey, isMarked, isPlanned) {
       if (!tgUser) return;
       const displayDate = formatShortDate(dateKey);
-
       if (isMarked) {
         if (!confirm(`Снять отметку за ${displayDate}? 1 занятие вернётся на баланс.`)) return;
         await runTransaction(ref(db, "state/balance"), (b) => (b || 0) + 1);
         await remove(ref(db, `state/marked/${dateKey}`));
-        await push(ref(db, "state/operations"), {
-          type: "cancel", amount: 1, dateKey,
-          byId: tgUser.id, byName: tgUser.name, timestamp: Date.now()
-        });
+        await push(ref(db, "state/operations"), { type: "cancel", amount: 1, dateKey, byId: tgUser.id, byName: tgUser.name, timestamp: Date.now() });
       } else {
         const suffix = isPlanned ? " (по плану)" : "";
         if (!confirm(`Отметить посещение на ${displayDate}${suffix}? С баланса спишется 1 занятие.`)) return;
         await runTransaction(ref(db, "state/balance"), (b) => (b || 0) - 1);
         await set(ref(db, `state/marked/${dateKey}`), { byId: tgUser.id, name: tgUser.name });
-        await push(ref(db, "state/operations"), {
-          type: "visit", amount: 1, dateKey,
-          byId: tgUser.id, byName: tgUser.name, timestamp: Date.now()
-        });
+        await push(ref(db, "state/operations"), { type: "visit", amount: 1, dateKey, byId: tgUser.id, byName: tgUser.name, timestamp: Date.now() });
       }
     }
-
     async function topUp(amount) {
       if (!tgUser || !Number.isInteger(amount) || amount < 1) return;
       await runTransaction(ref(db, "state/balance"), (b) => (b || 0) + amount);
-      await push(ref(db, "state/operations"), {
-        type: "topup", amount,
-        byId: tgUser.id, byName: tgUser.name, timestamp: Date.now()
-      });
+      await push(ref(db, "state/operations"), { type: "topup", amount, byId: tgUser.id, byName: tgUser.name, timestamp: Date.now() });
     }
-
     async function adjustBalance(newBalance) {
       if (!tgUser || tgUser.id !== ADMIN_ID) return;
       if (!Number.isInteger(newBalance)) return;
@@ -596,18 +697,13 @@
       });
       const delta = newBalance - oldBalance;
       if (delta === 0) return;
-      await push(ref(db, "state/operations"), {
-        type: "adjust", oldBalance, newBalance, delta,
-        byId: tgUser.id, byName: tgUser.name, timestamp: Date.now()
-      });
+      await push(ref(db, "state/operations"), { type: "adjust", oldBalance, newBalance, delta, byId: tgUser.id, byName: tgUser.name, timestamp: Date.now() });
     }
-
     async function deleteOperation(opId) {
       if (!tgUser || tgUser.id !== ADMIN_ID) return;
       if (!confirm("Удалить эту запись из журнала? Баланс и календарь не изменятся.")) return;
       await remove(ref(db, `state/operations/${opId}`));
     }
-
     function openCertModal() {
       const cert = globalState.certificate;
       const today = new Date();
@@ -620,13 +716,8 @@
     async function saveCertificate() {
       const dateVal = $("certDate").value;
       const monthsVal = parseInt($("certMonths").value, 10);
-      if (!dateVal || !Number.isInteger(monthsVal) || monthsVal < 1) {
-        alert("Заполните дату и срок действия"); return;
-      }
-      await set(ref(db, "state/certificate"), {
-        issueDate: dateVal, months: monthsVal,
-        byId: tgUser.id, byName: tgUser.name, timestamp: Date.now()
-      });
+      if (!dateVal || !Number.isInteger(monthsVal) || monthsVal < 1) { alert("Заполните дату и срок действия"); return; }
+      await set(ref(db, "state/certificate"), { issueDate: dateVal, months: monthsVal, byId: tgUser.id, byName: tgUser.name, timestamp: Date.now() });
       $("certModal").classList.add("hidden");
     }
     async function deleteCertificate() {
@@ -634,7 +725,6 @@
       await remove(ref(db, "state/certificate"));
       $("certModal").classList.add("hidden");
     }
-
     function openScheduleModal() {
       const days = getScheduleDays();
       document.querySelectorAll(".schedule-checkboxes input").forEach(cb => {
@@ -650,25 +740,19 @@
       await set(ref(db, "state/schedule"), { days: checked });
       $("scheduleModal").classList.add("hidden");
     }
-
     function changeMonth(delta) {
       let m = currentMonth + delta, y = currentYear;
       if (m < 0) { m = 11; y--; }
       if (m > 11) { m = 0; y++; }
       currentMonth = m; currentYear = y;
-      updateMonthLabel(); renderCalendar();
+      updateMonthLabel(); renderCalendar(); renderStats();
     }
-    function updateMonthLabel() {
-      monthLabel.textContent = `${MONTHS[currentMonth]} ${currentYear}`;
-    }
+    function updateMonthLabel() { monthLabel.textContent = `${MONTHS[currentMonth]} ${currentYear}`; }
 
     async function main() {
       if (!initTelegram()) return;
       try { await ensureAuth(); }
-      catch (err) {
-        showAccessDenied(null, "Ошибка аутентификации Firebase. Проверьте настройки.");
-        console.error(err); return;
-      }
+      catch (err) { showAccessDenied(null, "Ошибка аутентификации Firebase. Проверьте настройки."); console.error(err); return; }
       const now = new Date();
       currentYear = now.getFullYear();
       currentMonth = now.getMonth();
@@ -676,6 +760,7 @@
       subscribeToData();
     }
 
+    // ---------- Обработчики ----------
     $("prevMonth").addEventListener("click", () => changeMonth(-1));
     $("nextMonth").addEventListener("click", () => changeMonth(1));
     $("scheduleBtn").addEventListener("click", openScheduleModal);
